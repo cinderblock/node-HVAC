@@ -257,6 +257,9 @@ export default async function watchBuildTransferRun(options: Options) {
   }
 
   async function remoteExecNode() {
+    debug.red('Not running. Do it manually dawg');
+    return;
+
     debug.yellow('Running');
 
     // This means we messed up...
