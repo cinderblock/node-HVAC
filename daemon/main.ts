@@ -14,7 +14,7 @@ const remoteControlServer = makeClientHandler({});
 
 debug.green('Hello, world.');
 
-const fan = new Gpio(17, { mode: Gpio.OUTPUT });
+const heater = new Gpio(14, { mode: Gpio.OUTPUT });
 
 /**
  * Extract just the time component, in local timezone, in 24-hour format, from a Date
@@ -26,9 +26,9 @@ function getTime(date = new Date()) {
 var nightEnd = '07:30:00';
 var nightStart = '20:00:00';
 
-let fanOn = false;
-let lastFanOn: boolean;
-let override: boolean;
+let heaterOn = false;
+let lastHeaterOn: boolean;
+let override: boolean | undefined;
 
 const app = new Koa();
 const router = new Router();
@@ -53,16 +53,16 @@ setInterval(async () => {
 
   const program = time < nightEnd || time > nightStart;
 
-  if (override === undefined) fanOn = program;
-  else fanOn = override;
+  if (override === undefined) heaterOn = program;
+  else heaterOn = override;
 
-  if (lastFanOn !== fanOn) {
-    console.log('Turning fan:', fanOn ? 'on' : 'off');
+  if (lastHeaterOn !== heaterOn) {
+    console.log('Turning heater:', heaterOn ? 'on' : 'off');
 
     if (program === override) override = undefined;
 
-    fan.digitalWrite(fanOn ? 1 : 0);
+    heater.digitalWrite(heaterOn ? 1 : 0);
 
-    lastFanOn = fanOn;
+    lastHeaterOn = heaterOn;
   }
 }, 10 * 1000);
